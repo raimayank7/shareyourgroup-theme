@@ -985,13 +985,14 @@
   function placeTour() {
     if (!tour || !tour.el) return;
     var r = tour.el.getBoundingClientRect(), pad = 8, spot = qs('.tour-spot', tour.box), pop = qs('.tour-pop', tour.box);
-    spot.style.cssText = 'top:' + (r.top - pad) + 'px;left:' + (r.left - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
+    // moved with translate: changing top/left on every scroll counts as layout shift (CLS)
+    spot.style.cssText = 'top:0;left:0;translate:' + (r.left - pad) + 'px ' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
     var pw = pop.offsetWidth, ph = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, gap = 14;
     var top = r.bottom + pad + gap;
     if (top + ph > vh - 10) top = r.top - pad - gap - ph;          // not enough room below: go above
     if (top < 10) top = Math.min(vh - ph - 10, Math.max(10, r.bottom + pad + gap));
     var left = Math.min(vw - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2));
-    pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    pop.style.top = pop.style.left = '0'; pop.style.translate = left + 'px ' + top + 'px';
   }
   function endTour() {
     if (!tour) return;
@@ -1073,8 +1074,16 @@
       this.page.url = canon ? canon.href : location.href.split(/[?#]/)[0];
       if (postId) this.page.identifier = postId;   // same identifier as the old theme, so old comments stay
     };
-    var s = d.createElement('script'); s.src = 'https://' + C.disqus + '.disqus.com/embed.js'; s.setAttribute('data-timestamp', +new Date());
-    (d.head || body).appendChild(s);
+    function go() {
+      var s = d.createElement('script'); s.src = 'https://' + C.disqus + '.disqus.com/embed.js'; s.setAttribute('data-timestamp', +new Date());
+      (d.head || body).appendChild(s);
+    }
+    /* heavy script: only when the reader gets near the comments, or at once for a link to a comment */
+    if (!('IntersectionObserver' in window) || /^#(comment|disqus)/.test(location.hash)) { go(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); }
+    }, { rootMargin: '1200px 0px' });
+    io.observe(qs('#disqus_thread'));
   }
   function plain(el) { if (!el) return ''; var c = el.cloneNode(true); qsa('style,script,noscript', c).forEach(function (n) { n.remove(); }); return (c.textContent || '').replace(/\s+/g, ' ').trim(); }
 
@@ -1144,6 +1153,8 @@
     pageTopic = topic;
     if (!host) { host = d.createElement('div'); var ref = oldForm || oldList; ref.parentNode.insertBefore(host, ref); }
     [oldForm, oldList, qs('#formResponse', entry)].forEach(function (el) { if (el) el.hidden = true; });
+    /* the old post script would load the same list again into the hidden table */
+    if (typeof window.fetchLinks === 'function') d.removeEventListener('DOMContentLoaded', window.fetchLinks);
 
     host.className = 't-box';
     host.innerHTML = '<div class="t-head"><div><span class="eyebrow"><span aria-hidden="true" class="live-dot"></span> live list</span><h2 data-t-count="1">Loading groups…</h2></div>' +
@@ -1194,7 +1205,20 @@
       .catch(function () { tCount.textContent = 'Couldn’t load this list'; tGrid.innerHTML = ''; });
   }
 
+  /* Blogger pictures often have no width/height, so the text jumps when they load. Work out the size they will have from
+     Blogger's own data (original size + the size asked for in the address: /s320/, /w400-h266/) and reserve that space. */
+  function reserveImage(i) {
+    if (i.complete || i.getAttribute('width') || i.getAttribute('height') || i.style.width || i.style.height) return;
+    var ow = +i.getAttribute('data-original-width'), oh = +i.getAttribute('data-original-height');
+    var src = i.getAttribute('src') || '', m = /[\/=]w(\d+)-h(\d+)(?:-|\/|$)/.exec(src), s = /[\/=]s(\d+)(?:-[a-z0-9-]+)?(?:\/|$)/.exec(src);
+    if (!(ow > 0 && oh > 0)) { if (!m) return; ow = +m[1]; oh = +m[2]; }
+    var k = m ? Math.min(1, m[1] / ow, m[2] / oh) : s && +s[1] ? Math.min(1, s[1] / Math.max(ow, oh)) : 1;
+    i.setAttribute('width', Math.round(ow * k)); i.setAttribute('height', Math.round(oh * k));
+    i.style.height = 'auto'; i.style.maxWidth = '100%';
+  }
+
   function enhanceEntry(entry) {
+    qsa('img', entry).forEach(reserveImage);
     qsa('img', entry).forEach(function (i) { i.setAttribute('loading', 'lazy'); i.setAttribute('decoding', 'async'); });
     topicWidget(entry);
     /* Submit page: swap the old form for the new one */
@@ -1278,6 +1302,7 @@
     btn.setAttribute('google-add-preferred-source-btn', ''); btn.setAttribute('data-theme', dark ? 'dark' : 'light');
     box.appendChild(btn); foot.insertBefore(box, foot.firstChild);
     var s = document.createElement('script'); s.async = true; s.src = 'https://news.google.com/swg/js/v1/publisher.js';
+    function load() {
     document.head.appendChild(s);
     setTimeout(function () {   // fallback: Google's deep link
       if (btn.childNodes.length) return;
@@ -1287,6 +1312,12 @@
       a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:1px solid currentColor;border-radius:999px;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;color:inherit;opacity:.85';
       btn.appendChild(a);
     }, 6000);
+    }
+    if (!('IntersectionObserver' in window)) { load(); return; }
+    var io = new IntersectionObserver(function (es) {   // only when the footer is near
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+    }, { rootMargin: '800px 0px' });
+    io.observe(box);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();

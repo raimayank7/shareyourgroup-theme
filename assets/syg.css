@@ -83,7 +83,7 @@ p{margin:0 0 1em}
 .btn-primary{background:var(--green);color:var(--green-ink);box-shadow:0 8px 24px -10px rgba(37,211,102,.7)}
 .btn-primary:hover{box-shadow:0 10px 30px -8px rgba(37,211,102,.85)}
 /* every green button, both themes: white text on a deeper green (bright #25d366 is too light for white text) */
-.btn-primary,.entry .btn-primary,.entry .t-box .btn-primary,.contact-form-widget .contact-form-button,.contact-form-widget input[type=button],.new-pill,.g-pick a.cta-btn,.tabbar .tab-add span,.lm-ic,.auto-toggle[aria-pressed='true']{background:linear-gradient(180deg,#1cb455,#15963f);color:#fff;border-color:transparent}
+.btn-primary,:is(.entry,.post-body) .btn-primary,:is(.entry,.post-body) .t-box .btn-primary,.contact-form-widget .contact-form-button,.contact-form-widget input[type=button],.new-pill,.g-pick a.cta-btn,.tabbar .tab-add span,.lm-ic,.auto-toggle[aria-pressed='true']{background:linear-gradient(180deg,#1cb455,#15963f);color:#fff;border-color:transparent}
 .btn-primary:hover,.contact-form-widget .contact-form-button:hover,.contact-form-widget input[type=button]:hover,.new-pill:hover,.g-pick a.cta-btn:hover{background:linear-gradient(180deg,#19a64e,#128536)}
 .btn-ghost{background:var(--surface);border-color:var(--line-2)}
 .btn-ghost:hover{background:var(--surface-2)}
@@ -190,8 +190,12 @@ kbd{font-family:var(--font-mono);font-size:.7rem;padding:2px 6px;border-radius:6
 .hero-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
 .hero-inner>*{min-width:0}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);font:500 .78rem/1 var(--font-mono)}
-.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:ping 2s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 8px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+/* Never animate box-shadow, size or colour without end: it repaints the page 60+ times a second and makes taps slow (INP).
+   Endless animations may only change transform and opacity. */
+.live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.live-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(37,211,102,.6);animation:ping 2s 15}
+@keyframes ping{70%,100%{transform:scale(3);opacity:0}}
+.post-body .people-also-search{animation:none!important;box-shadow:0 0 10px rgba(0,150,255,.45)}   /* older posts' endless glow */
 .hero h1{font-size:clamp(2.3rem,5.6vw,4.2rem);font-weight:700;letter-spacing:-.045em;line-height:1.02;margin:18px 0 16px}
 .hero-lead{font-size:1.08rem;color:var(--muted);max-width:34rem;margin-bottom:24px}
 .drop-form{position:relative;display:flex;gap:8px;padding:6px;border-radius:16px;border:1px solid var(--line-2);background:var(--bg-elev);box-shadow:var(--shadow);max-width:560px;transition:border-color .2s,box-shadow .2s}
@@ -437,7 +441,7 @@ dialog.sheet[open]{animation:pop .22s ease}
 .auto-toggle .i{width:18px;height:18px}
 .auto-toggle .auto-label{font-family:var(--font-body);font-weight:600;font-size:.78rem;letter-spacing:0;text-transform:none}
 .auto-toggle .auto-state{padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.18)}
-.auto-toggle[aria-pressed='true'] .auto-chev{animation:nudge 1.6s ease-in-out infinite}
+.auto-toggle[aria-pressed='true'] .auto-chev{animation:nudge 1.6s ease-in-out 3}   /* a part of an SVG repaints, so not endless */
 @keyframes nudge{50%{transform:translateY(2px)}}
 .auto-toggle[aria-pressed='true']{color:var(--green-ink);background:var(--green);border-color:var(--green)}
 .to-top{position:fixed;right:20px;bottom:24px;z-index:40;width:44px;height:44px;border-radius:999px;opacity:0;visibility:hidden;transform:translateY(10px);transition:all .25s;background:var(--bg-elev);box-shadow:var(--shadow)}
@@ -541,44 +545,50 @@ dialog.sheet[open]{animation:pop .22s ease}
 .t-box .eyebrow{display:flex;align-items:center;gap:8px}
 .t-box .search{display:block;margin-bottom:14px}
 .t-box .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.entry .t-box a{color:inherit;text-decoration:none}
-.entry .t-box .btn-primary{color:#fff}
-.entry .t-box h3{margin:0 0 4px;font-size:1.02rem}
+:is(.entry,.post-body) .t-box a{color:inherit;text-decoration:none}
+:is(.entry,.post-body) .t-box .btn-primary{color:#fff}
+:is(.entry,.post-body) .t-box h3{margin:0 0 4px;font-size:1.02rem}
 
 /* "new groups" button while browsing */
 .new-pill{position:fixed;left:50%;top:calc(var(--header-h) + 74px);z-index:40;transform:translateX(-50%);height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--green);color:var(--green-ink);font-weight:700;font-size:.88rem;box-shadow:0 10px 28px -8px rgba(37,211,102,.8);cursor:pointer;animation:pop .25s ease}
 .blog-feeds,.post-feeds,.feed-links,.status-msg-wrap,.post-share-buttons,.byline.post-labels,.blog-pager .home-link{display:none!important}
 .blog-posts{display:block}
-.post-wrap{max-width:780px;margin:0 auto;padding:24px 0}
-.post-wrap .post-title{font-size:clamp(1.8rem,4.5vw,2.8rem);letter-spacing:-.035em;margin:10px 0 14px}
+/* Posts and pages take their final shape from the first paint: syg.js adds .post-wrap / .entry and the breadcrumb only
+   later, and changing the width or the text size then makes the whole page jump (Core Web Vitals: CLS).
+   Any new .entry rule must therefore also match .post-body, the class Blogger writes itself. */
+.post-wrap,:where(.is-post,.is-page) .post-outer-container{max-width:780px;margin:0 auto;padding:24px 0}
+.is-page .post-header{display:none}
+:where(.is-post,.is-page) :is(.post-outer,.post){display:flow-root}   /* keeps the title's margin inside, so the box doesn't move when the breadcrumb arrives */
+:where(.is-post,.is-page) .post-title.entry-title{padding-top:.78rem}   /* the breadcrumb's place until syg.js adds it */
+:is(.post-wrap,.post-outer-container) .post-title{font-size:clamp(1.8rem,4.5vw,2.8rem);letter-spacing:-.035em;margin:10px 0 14px}
 .post-header,.post-meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--faint);font:500 .78rem/1.4 var(--font-mono);margin-bottom:22px}
 .crumbs{display:flex;gap:8px;color:var(--faint);font:500 .78rem/1 var(--font-mono)}
 .crumbs a:hover{color:var(--text)}
-.entry{font-size:1.04rem;line-height:1.75}
-.entry h2{font-size:1.6rem;margin:1.6em 0 .6em}
-.entry h3{font-size:1.25rem;margin:1.4em 0 .5em}
+:is(.entry,.post-body){font-size:1.04rem;line-height:1.75}
+:is(.entry,.post-body) h2{font-size:1.6rem;margin:1.6em 0 .6em}
+:is(.entry,.post-body) h3{font-size:1.25rem;margin:1.4em 0 .5em}
 /* Older posts carry their own <style> with bare h4/p/blockquote/table rules (grey headings, justified text,
    light boxes). These .entry rules outrank them so every post follows the theme in both modes. */
-.post-body.entry{padding:0;margin:0;font-family:var(--font-body)!important}
-.entry h1,.entry h2,.entry h3,.entry h4,.entry h5,.entry h6{color:var(--text);font-family:var(--font-display);letter-spacing:-.02em;line-height:1.3;border:0;padding:0}
-.entry h4{font-size:1.08rem;margin:1.3em 0 .4em}
-.entry p,.entry li{text-align:left}
-.entry p{margin:0 0 1.1em}
-.entry hr{height:1px;border:0;background:var(--line);margin:2em 0}
-.entry blockquote{margin:1.4em 0;padding:14px 18px;border:0;border-left:4px solid var(--green);border-radius:0 14px 14px 0;background:var(--surface);color:var(--text)}
-.entry table{border-collapse:collapse;box-shadow:none}
-.entry th,.entry td{border:1px solid var(--line);color:var(--text)}
-.entry th{background:var(--surface-2)}
-.entry .translate-box{border-color:var(--line-2)}
-.entry a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
-.entry img{border-radius:14px}
-.entry blockquote{margin:1.4em 0;padding:4px 18px;border-left:3px solid var(--green);color:var(--muted)}
-.entry table{width:100%;border-collapse:collapse;font-size:.94rem;display:block;overflow-x:auto}
-.entry th,.entry td{padding:10px;border:1px solid var(--line)}
-.entry pre,.entry code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);border-radius:8px}
-.entry pre{padding:14px;overflow:auto}
-.entry code{padding:2px 6px}
-.entry ul,.entry ol{padding-left:22px}
+.post-body.post-body{padding:0;margin:0;font-family:var(--font-body)!important}
+:is(.entry,.post-body) h1,:is(.entry,.post-body) h2,:is(.entry,.post-body) h3,:is(.entry,.post-body) h4,:is(.entry,.post-body) h5,:is(.entry,.post-body) h6{color:var(--text);font-family:var(--font-display);letter-spacing:-.02em;line-height:1.3;border:0;padding:0}
+:is(.entry,.post-body) h4{font-size:1.08rem;margin:1.3em 0 .4em}
+:is(.entry,.post-body) p,:is(.entry,.post-body) li{text-align:left}
+:is(.entry,.post-body) p{margin:0 0 1.1em}
+:is(.entry,.post-body) hr{height:1px;border:0;background:var(--line);margin:2em 0}
+:is(.entry,.post-body) blockquote{margin:1.4em 0;padding:14px 18px;border:0;border-left:4px solid var(--green);border-radius:0 14px 14px 0;background:var(--surface);color:var(--text)}
+:is(.entry,.post-body) table{border-collapse:collapse;box-shadow:none}
+:is(.entry,.post-body) th,:is(.entry,.post-body) td{border:1px solid var(--line);color:var(--text)}
+:is(.entry,.post-body) th{background:var(--surface-2)}
+:is(.entry,.post-body) .translate-box{border-color:var(--line-2)}
+:is(.entry,.post-body) a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+:is(.entry,.post-body) img{border-radius:14px}
+:is(.entry,.post-body) blockquote{margin:1.4em 0;padding:4px 18px;border-left:3px solid var(--green);color:var(--muted)}
+:is(.entry,.post-body) table{width:100%;border-collapse:collapse;font-size:.94rem;display:block;overflow-x:auto}
+:is(.entry,.post-body) th,:is(.entry,.post-body) td{padding:10px;border:1px solid var(--line)}
+:is(.entry,.post-body) pre,:is(.entry,.post-body) code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);border-radius:8px}
+:is(.entry,.post-body) pre{padding:14px;overflow:auto}
+:is(.entry,.post-body) code{padding:2px 6px}
+:is(.entry,.post-body) ul,:is(.entry,.post-body) ol{padding-left:22px}
 .feed-head{padding:28px 0 18px}
 .feed-head h1{font-size:clamp(2rem,5vw,3rem)}
 .feed-head p{color:var(--muted)}
@@ -599,9 +609,9 @@ dialog.sheet[open]{animation:pop .22s ease}
 .notfound .code{font:700 clamp(4rem,14vw,8rem)/1 var(--font-display);letter-spacing:-.06em}
 
 /* page content blocks (blogger/pages/*.html, pasted into Blogger pages) */
-.entry .pg{font-size:1rem}
-.entry .btn{text-decoration:none;color:var(--text)}
-.entry .btn-primary{color:#fff}
+:is(.entry,.post-body) .pg{font-size:1rem}
+:is(.entry,.post-body) .btn{text-decoration:none;color:var(--text)}
+:is(.entry,.post-body) .btn-primary{color:#fff}
 .pg-lead{font-size:1.12rem;color:var(--muted);margin:0 0 22px}
 .pg-meta{font:500 .78rem/1 var(--font-mono);color:var(--faint);margin:0 0 10px}
 .pg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 22px}
@@ -631,7 +641,7 @@ dialog.sheet[open]{animation:pop .22s ease}
 .pg-toc a{display:inline-block;padding:6px 2px;line-height:1.4}   /* comfortable 28px+ tap targets on phones */
 .pg-legal h2{font-size:1.35rem!important;scroll-margin-top:calc(var(--header-h) + 20px)}
 .pg-legal h3{font-size:1.05rem!important}
-.entry [data-syg="submit"] .tile,.entry [data-syg="contact-form"] .contact-form-widget{margin:8px auto 26px}
+:is(.entry,.post-body) [data-syg="submit"] .tile,:is(.entry,.post-body) [data-syg="contact-form"] .contact-form-widget{margin:8px auto 26px}
 
 /* "Find us elsewhere" social cards (built by syg.js from .pg-links) */
 .pg-links.soc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 22px}
@@ -667,8 +677,8 @@ dialog.sheet[open]{animation:pop .22s ease}
 
 /* quick tour */
 .tour{position:fixed;inset:0;z-index:95;cursor:pointer}
-.tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px var(--green),0 0 0 9999px rgba(3,5,8,.74);transition:top .25s,left .25s,width .25s,height .25s;pointer-events:none}
-.tour-pop{position:fixed;width:min(340px,calc(100vw - 24px));padding:18px;border-radius:18px;border:1px solid var(--line-2);background:var(--bg-elev);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);cursor:default;animation:pop .2s ease}
+.tour-spot{position:fixed;top:0;left:0;border-radius:16px;box-shadow:0 0 0 2px var(--green),0 0 0 9999px rgba(3,5,8,.74);transition:translate .25s,width .25s,height .25s;pointer-events:none}
+.tour-pop{position:fixed;top:0;left:0;width:min(340px,calc(100vw - 24px));padding:18px;border-radius:18px;border:1px solid var(--line-2);background:var(--bg-elev);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);cursor:default;animation:pop .2s ease}
 .tour-count{font:600 .7rem/1 var(--font-mono);color:var(--green);letter-spacing:.08em;margin-bottom:8px}
 .tour-pop h3{margin:0 0 6px;font-size:1.12rem}
 .tour-pop p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
@@ -694,8 +704,8 @@ ins.adsbygoogle[data-ad-status^='unfill']{display:none!important}
 /* auto ads dropped into a grid or flex row take a full row of their own */
 .google-auto-placed{clear:both;flex:0 0 100%;grid-column:1/-1;width:100%;max-width:100%;overflow:hidden;margin:16px 0!important;text-align:center}
 .grid>ins.adsbygoogle:not([data-anchor-status]),.post-grid>ins.adsbygoogle:not([data-anchor-status]){grid-column:1/-1}
-.entry ins.adsbygoogle,.entry .google-auto-placed{margin:20px auto}
-.entry iframe{max-width:100%}
+:is(.entry,.post-body) ins.adsbygoogle,:is(.entry,.post-body) .google-auto-placed{margin:20px auto}
+:is(.entry,.post-body) iframe{max-width:100%}
 
 /* anchor ads (sticky bar on phones): move our fixed parts out of the way */
 .site-header{top:var(--ad-top,0px)}
@@ -717,7 +727,7 @@ html{scroll-padding-top:calc(var(--header-h) + 70px + var(--ad-top,0px))}
 @media (max-width:600px){dialog.sheet{margin-bottom:var(--ad-bottom,0px)}}
 
 /* ---------- Pages loaded from GitHub (data-syg-page): shimmer skeleton while loading, then sections fade up in turn ---------- */
-[data-syg-page]:not(.is-loaded):not(.is-failed){animation:sygWait 8s step-end;position:relative;min-height:320px;overflow:hidden}
+[data-syg-page]:not(.is-loaded):not(.is-failed){animation:sygWait 8s step-end;position:relative;min-height:100vh;overflow:hidden}
 [data-syg-page]:not(.is-loaded):not(.is-failed)>*{animation:sygGone 8s step-end}
 [data-syg-page]:not(.is-loaded):not(.is-failed)::before{content:"";position:absolute;inset:0;
   --sk:color-mix(in srgb,currentColor 10%,transparent);
@@ -800,8 +810,9 @@ html{scroll-padding-top:calc(var(--header-h) + 70px + var(--ad-top,0px))}
    1) Fallback fonts sized like Inter / Space Grotesk / JetBrains Mono, so the hero does not re-wrap and jump when the web fonts
       arrive (measured 0.14 layout shift on a 375 px phone). Final look unchanged on every screen.
    2) Up to 600 px: every tap target at least 44 px. Wider screens unchanged. */
-@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Roboto'),local('Helvetica');size-adjust:106.7%}
-@font-face{font-family:'Space Grotesk Fallback';src:local('Arial Bold'),local('Arial'),local('Roboto'),local('Helvetica');size-adjust:100.7%}
+@font-face{font-family:'Inter Fallback';font-weight:400 500;src:local('Arial'),local('Roboto'),local('Helvetica');size-adjust:106.7%;ascent-override:90.8%;descent-override:22.6%;line-gap-override:0%}
+@font-face{font-family:'Inter Fallback';font-weight:600 700;src:local('Arial Bold'),local('Roboto Bold'),local('Helvetica Bold'),local('Arial'),local('Roboto');size-adjust:102.4%;ascent-override:94.6%;descent-override:23.6%;line-gap-override:0%}
+@font-face{font-family:'Space Grotesk Fallback';src:local('Arial Bold'),local('Arial'),local('Roboto'),local('Helvetica');size-adjust:100.7%;ascent-override:97.7%;descent-override:29%;line-gap-override:0%}
 @font-face{font-family:'JetBrains Mono Fallback';src:local('Courier New'),local('Roboto Mono'),local('Courier');size-adjust:100%}
 html:root{--font-body:'Inter','Inter Fallback',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-display:'Space Grotesk','Space Grotesk Fallback',system-ui,sans-serif;

@@ -834,3 +834,15 @@ html:root{--font-body:'Inter','Inter Fallback',system-ui,-apple-system,'Segoe UI
   .nav-wrap .brand .logo-img{height:30px;width:auto;max-width:100%}
   .nav-actions{gap:4px}
 }
+
+/* audit 3 Dec 2026 ---------------------------------------------------------------------------------------------
+   1. On phones the floating "Auto" switch and back-to-top button sit at the right edge: put the card's Share and Report
+      buttons first (left) so they are never under them; the wide Join button keeps a free left part to tap.
+   2. Google ads must never lie on top of content: hide unfilled ad units (Google's own advice), let ad frames stay
+      see-through in dark mode, keep them inside the page width, and give an ad put into a list or grid a whole row. */
+@media (max-width:900px){.g-actions .icon-btn{order:-1}}
+ins.adsbygoogle[data-ad-status=unfilled],.google-auto-placed:has(ins[data-ad-status=unfilled]){display:none!important}
+ins.adsbygoogle,ins.adsbygoogle iframe,.google-auto-placed,.google-auto-placed iframe,iframe[id^=aswift_],iframe[id^=google_ads_iframe]{color-scheme:light;background:transparent}
+ins.adsbygoogle,.google-auto-placed{max-width:100%!important;overflow:hidden}
+:is(.grid,.cards,.g-grid,ul,ol)>:is(.google-auto-placed,ins.adsbygoogle){grid-column:1/-1;list-style:none}
+html,body{overflow-x:clip}

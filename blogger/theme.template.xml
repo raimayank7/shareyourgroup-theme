@@ -469,9 +469,11 @@ body#layout .section{margin:0 0 12px}
       <nav aria-label='Legal'>
         <h4>Legal</h4>
         <ul>
+          <li><a href='/p/about-us.html'>About us</a></li>
           <li><a href='/p/contact-us.html'>Contact us</a></li>
           <li><a href='/p/privacy-policy.html'>Privacy policy</a></li>
           <li><a href='/p/disclaimer.html'>Disclaimer</a></li>
+          <li><a href='/p/terms-of-use.html'>Terms of use</a></li>
           <li><a href='/p/comment-policy.html'>Comment policy</a></li>
           <li><a href='/#rules'>Sharing rules</a></li>
         </ul>

@@ -929,6 +929,17 @@
 
   if (app) { buildExplorer(); load(); }
 
+  /* ---------- old Infinity addresses (audit 3 Dec 2026) ----------
+     The uploaded theme links Infinity tools by their old Blogger addresses (/2026/11/<post>.html), which are now redirect
+     pages on infinity.groupchaton.com: point those links straight at the tool. Remove once the theme with new links is uploaded. */
+  (function () {
+    var M = {"html-to-pdf-convert-html-code-to-pdf.html":"html-to-pdf","image-converter-jpg-png-and-webp-in-bulk.html":"image-converter","image-to-pdf-turn-photos-into-one-pdf.html":"image-to-pdf","image-to-text-ocr-read-text-from-photos.html":"image-to-text","merge-pdf-combine-pdf-files-free-online.html":"merge-pdf","pdf-to-image-convert-pdf-pages-to-jpg.html":"pdf-to-image","pdf-to-text-copy-text-out-of-any-pdf.html":"pdf-to-text","qr-code-generator-free-qr-codes-for.html":"qr-code-generator","speech-to-text-type-with-your-voice.html":"speech-to-text","split-pdf-extract-pages-from-pdf.html":"split-pdf","text-to-pdf-save-typed-text-as-pdf.html":"text-to-pdf","text-to-speech-listen-to-any-text-read.html":"text-to-speech","url-shortener-make-long-links-short.html":"url-shortener","zip-and-unzip-files-online.html":"zip-unzip"};
+    qsa('a[href*="infinity.groupchaton.com/20"]').forEach(function (a) {
+      var m = /infinity\.groupchaton\.com\/\d{4}\/\d{2}\/([^\/?#]+\.html)/.exec(a.getAttribute('href') || '');
+      if (m && M[m[1]]) a.setAttribute('href', 'https://infinity.groupchaton.com/' + M[m[1]] + '/');
+    });
+  })();
+
   /* ---------- quick tour (first visit to the homepage, or the ? button) ---------- */
   var isPhone = function () { return window.matchMedia('(max-width: 900px)').matches; };
   /* EDIT: tour steps (sel = what to highlight) */
@@ -958,6 +969,8 @@
       '<div class="tour-btns"><button class="tour-skip" type="button">Skip tour</button><span></span><button class="btn btn-ghost btn-sm tour-back" type="button">Back</button><button class="btn btn-primary btn-sm tour-next" type="button">Next</button></div></div>';
     body.appendChild(box);
     tour = { box: box, steps: steps, i: 0 };
+    /* audit 3 Dec 2026: the tour no longer holds the header hostage: a visitor who scrolls or swipes by themselves closes it */
+    window.addEventListener('wheel', tourAway, { passive: true }); window.addEventListener('touchmove', tourAway, { passive: true });
     qs('.tour-next', box).addEventListener('click', function () { tourGo(tour.i + 1); });
     qs('.tour-back', box).addEventListener('click', function () { tourGo(tour.i - 1); });
     qs('.tour-skip', box).addEventListener('click', endTour);
@@ -994,8 +1007,10 @@
     var left = Math.min(vw - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2));
     pop.style.top = pop.style.left = '0'; pop.style.translate = left + 'px ' + top + 'px';
   }
+  function tourAway() { if (tour) { track('tour_scroll_away'); endTour(); } }
   function endTour() {
     if (!tour) return;
+    window.removeEventListener('wheel', tourAway); window.removeEventListener('touchmove', tourAway);
     tour.box.remove(); tour = null; store('syg-tour-done', 1);
     window.removeEventListener('resize', placeTour); window.removeEventListener('scroll', placeTour);
   }

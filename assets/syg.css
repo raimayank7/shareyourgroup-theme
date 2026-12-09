@@ -846,3 +846,12 @@ ins.adsbygoogle,ins.adsbygoogle iframe,.google-auto-placed,.google-auto-placed i
 ins.adsbygoogle,.google-auto-placed{max-width:100%!important;overflow:hidden}
 :is(.grid,.cards,.g-grid,ul,ol)>:is(.google-auto-placed,ins.adsbygoogle){grid-column:1/-1;list-style:none}
 html,body{overflow-x:clip}
+
+/* Card buttons never stick out of a narrow card (owner screenshot 9 Dec 2026: the Report flag hung over the card edge
+   in the four-column grid at 1366 px): the Join button gives way, the two round buttons keep their size, and in a very
+   narrow card the arrow and side padding go first. */
+.g-card{min-width:0}
+.g-actions{min-width:0;container-type:inline-size}
+.g-actions .btn{min-width:0;flex:1 1 0;padding:0 12px;overflow:hidden}
+.g-actions .icon-btn{flex:none}
+@container (max-width:270px){.g-actions .btn{padding:0 10px;gap:6px}.g-actions .btn .i{display:none}}

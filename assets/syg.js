@@ -380,18 +380,6 @@
     if (!only && INDIA_OFFER.test(el.innerHTML)) only = 'IN';
     return !only || only.split(/[\s,]+/).indexOf(visitorCountry) > -1;
   }
-  /* the owner's GroupChatOn sites take turns with the sponsors too (labelled "from groupchaton") */
-  var FAMILY = [
-    ['https://infinity.groupchaton.com/', 'https://assets.infinity.groupchaton.com/assets/brand/favicon-192.png', 'Infinity', '609 free tools, no sign-up',
-     'PDF, image, video, QR and WhatsApp tools that run in your browser. Your files never leave your device.', 'Open the free tools', 'infinity.groupchaton.com'],
-    ['https://novel.groupchaton.com/', 'https://assets.groupchaton.com/assets/brand/favicon-192.png', 'GroupChatOn Novels', 'Read Korean web novels free',
-     '2,000+ proofread chapters, like Trash of the Count’s Family, with new chapters every week.', 'Start reading', 'novel.groupchaton.com'],
-    ['https://share.groupchaton.com/', 'https://share.groupchaton.com/brand/favicon-192.png', 'Share', 'WhatsApp groups by topic, one page each',
-     '2,400+ groups and channels with instant search, saved favourites and safety tips for every topic.', 'Browse groups', 'share.groupchaton.com']
-  ].map(function (f) {
-    return '<div data-label="From GroupChatOn"><a class="promo-ic is-mark" href="' + f[0] + '" rel="noopener" target="_blank" aria-label="' + f[2] + '"><img src="' + f[1] + '" alt="" width="84" height="84" loading="lazy"></a>' +
-      '<b class="promo-title">' + f[3] + '</b><span class="promo-line">' + f[4] + '</span><a class="cta-btn" href="' + f[0] + '" rel="noopener" target="_blank">' + f[5] + ' ↗</a><small>' + f[6] + '</small></div>';
-  });
   /* our own Ko-fi card takes turns with the sponsors (labelled as ours, not a sponsored link) */
   var KOFI = '<div data-label="From ShareYourGroup"><a class="promo-ic" href="https://ko-fi.com/mkr" rel="noopener" target="_blank" aria-label="Ko-fi">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M7 2v3M11 2v3M15 2v3"/></svg></a>' +
@@ -411,7 +399,6 @@
     var split = kids.length && !loose && kids.every(function (k) { return k.tagName === 'DIV'; });
     var list = split ? kids.filter(forVisitor).map(function (k) { return k.outerHTML; }) : [html];
     if (split && !/ko-fi\.com/.test(html)) list.push(KOFI);
-    if (split) FAMILY.forEach(function (f) { list.push(f); });
     return list;
   })();
   function promoHtml(html) {
@@ -436,6 +423,12 @@
     if (NO_ADS) return;
     fetch('https://share.groupchaton.com/promos.json').then(function (r) { return r.json(); }).then(function (P) {
       ((P && P.promos) || []).forEach(function (x) {
+        if (x.href && x.tag === 'From Nivesh Sahayak' && x.img_icon && !have[x.href]) {   // Nivesh Sahayak's own services (designs, promotion cards)
+          if (x.india && visitorCountry !== 'IN') return;
+          promos.push('<div data-label="From Nivesh Sahayak"><a class="promo-ic is-mark" href="' + E(x.href) + '" rel="noopener" target="_blank" aria-label="' + E(x.title) + '"><img src="' + E(x.img_icon) + '" alt="" width="84" height="84" loading="lazy"></a>' +
+            '<b class="promo-title">' + E(x.title) + '</b><span class="promo-line">' + E(x.line) + '</span><a class="cta-btn" href="' + E(x.href) + '" rel="noopener" target="_blank">' + E(x.cta || 'Learn more') + ' ↗</a>' + (x.small ? '<small>' + E(x.small) + '</small>' : '') + '</div>');
+          have[x.href] = 1; return;
+        }
         if (!x.href || x.own || x.family || have[x.href] || !(x.imgs && x.imgs.length)) return;
         if (x.india && visitorCountry !== 'IN') return;
         var a = '<a href="' + E(x.href) + '" rel="sponsored noopener" target="_blank">';

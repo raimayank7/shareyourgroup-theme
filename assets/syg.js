@@ -618,7 +618,7 @@
       var seen = {};
       S.updated = j && j.updated;
       S.all = listOf(j).map(toGroup).filter(function (g) { if (!g || seen[g.id]) return false; seen[g.id] = 1; return true; });
-      renderChips(); heroFill(); apply(); deepLink();
+      renderChips(); heroFill(); deepLink(); apply();   /* apply() rewrites the address, so the shared group is read first */
       liveSync(true);
       if (C.livePoll > 0) setInterval(function () { if (!d.hidden) liveSync(false); }, C.livePoll * 1000);
     }).catch(function () {

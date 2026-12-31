@@ -81,7 +81,7 @@ if (same) {
 
   // One small file per blog-post list, so a post only downloads its own groups
   const topics = {};
-  for (const g of groups) for (const t of (g.p || '').split(',').filter(Boolean)) (topics[t] ||= []).push(g);
+  for (const g of groups) for (const t of (g.p || '').split(',').map((s) => s.trim()).filter(Boolean)) (topics[t] ||= []).push(g);
   for (const [t, list] of Object.entries(topics)) {
     if (!/^[A-Za-z0-9_-]{2,60}$/.test(t)) continue;
     await writeFile(new URL(`../data/topics/${t}.json`, import.meta.url), JSON.stringify({ v: 2, updated, topic: t, count: list.length, groups: list }));
